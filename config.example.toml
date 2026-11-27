@@ -1,0 +1,90 @@
+# config.example.toml – copy this file to config.toml (in the same folder) before the first start:
+#     copy config.example.toml config.toml
+# config.toml is your own copy and is never committed (.gitignore). Device categories are added to it by
+# New category in the window (or run.py new-category); the client names to redact go in [redact] names.
+#
+# Compliance agent settings.
+# Pick a profile on the command line:  python run.py specs --profile local
+# API keys are NEVER stored here – only the name of the environment variable that holds them.
+
+default_profile = "openai"
+# default_category = ""   # set by new-category (the first category you add)
+
+# Every category workbook is a copy of this file. Don't edit the copies' structure – change the
+# template, so all categories keep the same format.
+[template]
+path = "masters/template/Compliance_Master_Template.xlsx"
+
+# One workbook per device category, each with its own Library (relative paths = this file's folder).
+# To add one:  python run.py new-category <name>  – it creates the workbook and adds the block for you.
+# By hand: copy the template to masters/<Category>_Compliance_Master.xlsx, fill its Library (then set
+# Library!E1 to Yes), create the two folders, then add a block like this (remove the leading "# "):
+#
+# [categories.<name>]
+# workbook    = "masters/<Category>_Compliance_Master.xlsx"
+# datasheets  = "inputs/datasheets/<name>"      # product datasheet PDFs (file name = model name; brand subfolders allowed)
+# client_docs = "inputs/client_docs/<name>"     # redacted client PDFs; originals go in inputs/client_docs/<name>/incoming
+# (an old compliance sheet for new-category goes in inputs/reference/<name>)
+
+[client]
+# Client documents go to the cloud profile only when this is true (handoff decision 9).
+# true = you confirm client PDFs are redacted before they are put in client_docs.
+cloud_ok   = true
+output_dir = "outputs/clients"   # client copies: outputs/clients/<category>/<PDF name>/
+
+[verify]
+# --verify: a second, small model call per PDF that checks each unflagged row against its own quote /
+# client wording and the Library definition (verify.py). About 60 input tokens per row.
+always  = false        # true = verify on every specs / client run without --verify
+profile = ""           # "" = the run's profile. A cheaper profile can be named here.
+
+[redact]
+# run.py redact – inputs\client_docs\<category>\incoming\*.pdf → redacted copy in inputs\client_docs\<category>\
+incoming    = "incoming"   # subfolder of each category's client_docs holding the unredacted originals
+names       = []           # always removed, any case – the client's names and short forms, e.g. ["Jabatan Contoh", "JC"]
+keep        = []           # never removed (Products models and brands are kept automatically)
+drop_images = true         # remove every image: logos, letterheads, stamps, signatures
+llm_profile = "local"      # used with --llm; must be a local profile (the original never goes to the cloud)
+
+[eval]
+dir = "inputs/golden"      # inputs\golden\<category>\<model>.csv – hand-checked values for run.py eval
+
+[folders]
+# Project layout (11 Nov). Relative paths = this file's folder.
+inputs  = "inputs"         # datasheets\, client_docs\, reference\, golden\ – one subfolder per category
+masters = "masters"        # one master per category (+ history\, template\)
+logs    = "outputs/logs"   # one folder per run, incl. the review CSVs
+cache   = "cache"          # saved model replies (re-runs are free)
+
+# ---------------------------------------------------------------- local (Ollama)
+[profiles.local]
+provider    = "ollama"
+model       = "qwen3.5:4b"
+host        = "http://localhost:11434"
+num_ctx     = 16384      # Ollama's default is much smaller and it silently cuts the prompt. Raise if the log warns about truncation.
+temperature = 0
+think       = false      # true = let the model "think" first (slower, uses context). Delete the line if the model rejects it.
+timeout_s   = 1800       # a 4B model on a laptop CPU/iGPU can take several minutes per datasheet
+pdf_mode    = "text"     # local models always get extracted text
+
+# ---------------------------------------------------------------- cloud (OpenAI)
+[profiles.openai]
+provider     = "openai"
+model        = "gpt-6-luna"   # exact model id from platform.openai.com/docs/models
+api_key_env  = "OPENAI_API_KEY"
+pdf_mode     = "file"         # "file" = send the PDF itself; "text" = send the same extracted text the local model gets
+web_search_tool = "web_search" # tool type name used when --web is passed
+timeout_s    = 600
+max_file_mb  = 20             # bigger PDFs are sent as extracted text instead of as a file
+# US$ per million tokens – check the current pricing page and update.
+price_input_per_m  = 0.10
+price_cached_per_m = 0.01
+price_output_per_m = 0.50
+price_web_per_call = 0.01
+
+# ---------------------------------------------------------------- test double (no LLM)
+# Returns tests/mock/<PDF name>.json as the "model reply" – for testing the workbook side.
+[profiles.mock]
+provider = "mock"
+dir      = "tests/mock"
+pdf_mode = "text"

@@ -1,0 +1,24 @@
+digraph W {
+  graph [rankdir=TB, fontname="Segoe UI", fontsize=11, nodesep=0.35, ranksep=0.32, bgcolor="white", pad=0.3];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, color="#8aa4c8", fillcolor="#eef3fa", margin="0.18,0.08"];
+  edge  [color="#6b7c93", arrowsize=0.7, fontname="Helvetica", fontsize=9.5, fontcolor="#4a5563"];
+
+  setup [label="Once: start the window (desktop shortcut)\nSettings → Set API key…", fillcolor="#f4f4f4", color="#b5b5b5"];
+  top   [label="Top bar: choose the category and the AI model"];
+  newq  [label="A new type of device?", shape=diamond, style="filled", fillcolor="#fff8e6", color="#e0c070", margin="0.05,0.03"];
+  cat   [label="New category\nclient requirements (PDF or typed) + a few datasheets\n→ the Library is drafted (1 AI call)"];
+  lib   [label="Review → Library\ncheck every row (flagged ones here, the rest in Excel)\n→ Mark Library reviewed"];
+  prod  [label="2  Products\nAdd datasheets → Import (AI reads each datasheet)"];
+  spec  [label="3  Review → Product specs\ndecide the values marked Pending (OK / Fix / Not stated)"];
+  proj  [label="1  New project\nclient PDF → redaction preview → Yes (or type the requirements)\n→ AI maps them to the Library"];
+  chk   [label="3  Review → Client requirements\ncorrect the rows marked CHECK, or tick Done → Save"];
+  rank  [label="4  Rank\ntick the products to compare → Rank → Why?"];
+  out   [label="Open client report → send it\n(Export redacted PDF… for your records)", fillcolor="#e3f2e6", color="#8cc49a"];
+
+  setup -> top -> newq;
+  newq -> cat [label=" yes"];
+  newq -> prod [label=" no – category exists"];
+  cat -> lib -> prod;
+  lib -> proj [style=dashed, label=" the window offers a project\n from the requirements you gave"];
+  prod -> spec -> proj -> chk -> rank -> out;
+}

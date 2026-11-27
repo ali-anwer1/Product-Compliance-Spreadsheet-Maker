@@ -1,0 +1,27 @@
+# compliance-filler – files that must never be committed.
+# The repository folder is filled by tools\sync_repo.py from an allow-list; this file is a second guard.
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Client and product data – never in the repository
+inputs/
+outputs/
+cache/
+backups/
+_archive/
+masters/*
+!masters/template/
+masters/template/*
+!masters/template/Compliance_Master_Template.xlsx
+
+# Each person's own settings (copy config.example.toml to config.toml)
+config.toml
+state.json
+
+# Office and temporary files
+~$*
+*.tmp
+*.bad.json
