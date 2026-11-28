@@ -1,4 +1,4 @@
-# Setup (once)
+# First Time Setup
 
 For a new laptop. About 15 minutes; the parts marked *optional* can wait.
 
